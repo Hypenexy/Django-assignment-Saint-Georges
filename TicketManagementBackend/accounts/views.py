@@ -1,10 +1,62 @@
 from django.shortcuts import render
 from rest_framework.generics import CreateAPIView
+from rest_framework.authtoken.models import Token
+from rest_framework.permissions import AllowAny
+from django.contrib.auth import authenticate
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 from .serializers import UserSerializer
 from .models import User
 # Create your views here.
 
 
 class RegisterView(CreateAPIView):
-    permission_classes = []
+    """
+    A view used to create a new object in the User model.
+    """
+    permission_classes = [AllowAny]
     serializer_class = UserSerializer
+
+class LoginView(APIView):
+    """
+    A view that implements the functionality for post requests sent to the login url
+    """
+    permission_classes = [AllowAny]
+    def post(self, request):
+        """
+        Args:
+          request (HttpRequest): request data sent from a post request to the login url
+        Extracts the username and password from the request data, tries to authenticate the user
+        if the user exists the function gets an existing token or creates one and returns its key
+        otherwise it returns a message to the user.
+        Output:
+          (Response): if a user exists the response is {"Token": token.key},
+          otherwise its {"Message": "Invalid credentials"} with status HTTP 401
+        """
+        username = request.data.get('username')
+        password = request.data.get('password')
+
+        user = authenticate(username= username, password=password)
+
+        if user is not None:
+            token, _ = Token.objects.get_or_create(user=user)
+
+            return Response({"Token": token.key})
+        return Response({"Message": "Invalid credentials"}, status= status.HTTP_401_UNAUTHORIZED)
+    
+class LogoutView(APIView):
+    """
+    Class that implements the functionality for post requests sent to the logout url
+    """
+   
+    def post(self, request):
+        """
+        Args:
+          request (HttpRequest): request data sent from a post request to the login url
+        Extracts the auth attribute from the sent request and deletes it.
+        Output:
+          (Response): Response obj containing a message "Logout successful" with status 204
+        """
+        request.auth.delete()
+        return Response({"Message": "Logout successful"}, status = status.HTTP_204_NO_CONTENT)
