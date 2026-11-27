@@ -14,7 +14,7 @@ class Sprint(models.Model):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=Q(start_date_lt = F('end_date')),
+            models.CheckConstraint(condition=Q(start_date__lt = F('end_date')),
                                    name = "start_date_is_lt_end_date",
                                    violation_error_message="Start date must be before end date")
         ]
