@@ -1,6 +1,7 @@
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotFound
 from rest_framework.generics import CreateAPIView, RetrieveUpdateDestroyAPIView, ListAPIView, RetrieveAPIView
+from .filters import apply_date_filters
 from accounts.models import User
 from sprints.models import Sprint
 from .serializers import TicketSerializer
@@ -39,7 +40,13 @@ class RetrieveUpdateDestroyTicket(RetrieveUpdateDestroyAPIView):
         Output:
           (QuerySet) containing the record with said id
         '''
-        return Tickets.objects.filter(pk = self.kwargs['pk'])
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
+        print(created_from, created_to, updated_from, updated_to)
+        qs = Tickets.objects.filter(pk = self.kwargs['pk'])
+        return apply_date_filters(qs,created_from= created_from, created_to= created_to, updated_from = updated_from, updated_to = updated_to)
 
 class ListTicketsFromSprint(ListAPIView):
     '''
@@ -57,12 +64,18 @@ class ListTicketsFromSprint(ListAPIView):
           (QuerySet): Query set containing tickets from the passed sprint
           (None): If the sprint does not exist
         '''
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
+
         if not Sprint.objects.filter(id = self.kwargs['sprint']).exists():
             raise NotFound(f"Sprint with id: {self.kwargs['sprint']} does not exist.")
         tickets_from_sprint = Tickets.objects.filter(sprint = self.kwargs['sprint'])
         if self.request.user.role == 'employee':
-            return tickets_from_sprint.filter(assignee=self.request.user.id)
-        return tickets_from_sprint
+            my_tickets = tickets_from_sprint.filter(assignee=self.request.user.id)
+            return apply_date_filters(my_tickets, created_from, created_to, updated_from, updated_to)
+        return apply_date_filters(tickets_from_sprint, created_from, created_to, updated_from, updated_to)
 
 
 class ListTicketsFromUser(ListAPIView):
@@ -80,9 +93,15 @@ class ListTicketsFromUser(ListAPIView):
           (QuerySet): Containing all tickets created by passed user
           (None): If the user does not exist.
         '''
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
+        
         if not User.objects.filter(id = self.kwargs['creator']).exists():
             raise NotFound(f"User with id: {self.kwargs['creator']} does not exist")
-        return Tickets.objects.filter(assignee = self.kwargs['creator'])
+        creator_tickets = Tickets.objects.filter(assignee = self.kwargs['creator'])
+        return apply_date_filters(creator_tickets, created_from, created_to, updated_from, updated_to)
 
 
 class ListTicketsFromBacklog(ListAPIView):
@@ -102,10 +121,15 @@ class ListTicketsFromBacklog(ListAPIView):
         Output:
           (QuerySet): Containing all tickets from the backlog
         '''
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
         tickets_from_backlog = Tickets.objects.filter(sprint__isnull = True)
         if self.request.user.role == 'employee':
-            return tickets_from_backlog.filter(assignee=self.request.user.id)
-        return tickets_from_backlog
+            my_backlog = tickets_from_backlog.filter(assignee=self.request.user.id)
+            return apply_date_filters(my_backlog, created_from, created_to, updated_from, updated_to)
+        return apply_date_filters(tickets_from_backlog, created_from, created_to, updated_from, updated_to)
      
 
 class ListTicketsAssignedToMe(ListAPIView):
@@ -121,8 +145,12 @@ class ListTicketsAssignedToMe(ListAPIView):
         Output:
           (QuerySet): Tickets assigned to the requesting user
         """
-        return Tickets.objects.filter(assignee = self.request.user.id)
-
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
+        my_tickets = Tickets.objects.filter(assignee = self.request.user.id)
+        return apply_date_filters(my_tickets, created_from, created_to, updated_from, updated_to)
 class ListTicketsAssignedToUser(ListAPIView):
     '''
     List view that returns all tickets assigned to a passed user.
@@ -138,9 +166,14 @@ class ListTicketsAssignedToUser(ListAPIView):
           (QuerySet): Containing all tickets created by passed user
           (None): If the user does not exist.
         '''
+        created_from = self.request.query_params.get('created_from')
+        created_to = self.request.query_params.get('created_to')
+        updated_from = self.request.query_params.get('updated_from')
+        updated_to = self.request.query_params.get('updated_to')
         if not User.objects.filter(id = self.kwargs['assignee']).exists():
             raise NotFound(f"User with id: {self.kwargs['assignee']} does not exist")
-        return Tickets.objects.filter(assignee = self.kwargs['assignee'])
+        assigned_tickets = Tickets.objects.filter(assignee = self.kwargs['assignee'])
+        return apply_date_filters(assigned_tickets, created_from, created_to, updated_from, updated_to)
 
 class RetriveTicketInfo(RetrieveAPIView):
     '''
@@ -151,10 +184,16 @@ class RetriveTicketInfo(RetrieveAPIView):
 
     def get_queryset(self):
         '''
+        Returns the ticket with an id equal to the passed id.
+        For users with role employee it returns the ticket only if it has been assigned to them
+        For users with role admin it always returns the ticket
         Output:
-          (QuerySet): Ticket with id
+          (QuerySet): Ticket with id equal to the passed id.
+          (None): If the user is an employee and the ticked was not assigned to them or if the id does not exist.
         '''
         ticket = Tickets.objects.filter(pk = self.kwargs['pk'])
+        if not ticket.exists():
+            raise NotFound('There is no ticket with this id') 
         if self.request.user.role == 'admin':
             return ticket
         else:

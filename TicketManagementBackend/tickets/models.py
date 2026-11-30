@@ -4,6 +4,11 @@ from sprints.models import Sprint
 from django.db.models import Q, F
 # Create your models here.
 class Tickets(models.Model):
+    '''
+    A model to capture all of the properties of a ticket
+    Fields:
+      title: a char field with max length of 50 that cant be null or blank
+    '''
     title = models.CharField(max_length=50, null = False, blank = False)
     description = models.TextField(blank=True)
     assignee = models.ForeignKey(User, on_delete=models.SET_NULL, related_name='assigned_tickets', null=True)
