@@ -9,6 +9,14 @@ from django.contrib.auth import authenticate
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from drf_spectacular.utils import extend_schema
+from .serializers import (
+    LoginErrorSerializer,
+    LoginResponseSerializer,
+    LoginSerializer,
+    UserSerializer,
+)
+from .models import User
 from rest_framework.throttling import ScopedRateThrottle
 from .serializers import UserSerializer
 from drf_spectacular.utils import extend_schema, OpenApiResponse, inline_serializer
@@ -31,24 +39,13 @@ class LoginView(APIView):
     """
     
     permission_classes = [AllowAny]
-    throttle_scope = 'login'
-    throttle_classes = [ScopedRateThrottle]
+
     @extend_schema(
-          summary = 'Log in',
-          description= 'Enter a valid pair of credentials to recieve an AuthToken',
-          tags = ['Auth'],
-          request = inline_serializer(
-              "LoginRequest",
-              
-              {
-                  "username" : serializers.CharField(),
-                  "password" : serializers.CharField(),
-              }),
-          responses = {
-              200: inline_serializer("LoginResponse", {"token": serializers.CharField()}),
-              400: OpenApiResponse(description='Invalid Credentials'),
-              429: OpenApiResponse(description= "Too many attempts")
-              }
+        request=LoginSerializer,
+        responses={
+            200: LoginResponseSerializer,
+            401: LoginErrorSerializer,
+        },
     )
     def post(self, request):
         """
@@ -76,16 +73,8 @@ class LogoutView(APIView):
     """
     Class that implements the functionality for post requests sent to the logout url
     """
-    @extend_schema(
-            summary = "Log out",
-            description= "Delete a users AuthToken",
-            tags = ['Auth'],
-            request = None,
-            responses={
-                204: OpenApiResponse(description = 'Logged out'),
-                401: OpenApiResponse(description = 'Missing or invalid token')
-            }
-    )
+   
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         """
         Args:

@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     'rest_framework.authtoken',
     'drf_spectacular',
     'accounts',
@@ -142,6 +143,7 @@ MAILERS = {
 AUTH_USER_MODEL = 'accounts.User'
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES":
     [
         "rest_framework.authentication.TokenAuthentication",
@@ -158,8 +160,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",   
 }
 
-SPECTACULAR_SETTING = {
-    'TITLE': "Ticket Management API",
-    'DESCRIPTION': 'Ticket Management Backend API project for ICT Strypes Academy',
-    'VERSION': "1.0.0"
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Custom Ticket Management API",
+    "DESCRIPTION": "API for ticket management, authentication, backlog, and sprint operations.",
+    "VERSION": "1.0.0",
 }
