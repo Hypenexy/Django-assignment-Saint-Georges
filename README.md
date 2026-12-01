@@ -9,6 +9,21 @@ Django 5.2 Django REST Framework
 PostgreSQL  
 drf-spectacular (OpenAPI/Swagger)  
 
+## Sprint API
+
+Sprint endpoints are under `/sprints/` and require a token in the
+`Authorization: Token <key>` header. Authenticated admins and employees can list
+and retrieve sprints; only admins can create, edit, or delete them. Admins close a
+sprint with `POST /sprints/<id>/close/`. Sprint collections are paginated with
+`page` and `page_size` query parameters.
+
+Sprint fields include `name`, optional `description`, `start_date`, and
+`end_date` (the end date cannot be earlier than the start date). The server sets
+`created_by` and the initial `active` status. Closing is a separate operation,
+and tickets cannot be newly assigned to a closed sprint. Deleting a sprint sets
+its tickets' sprint to `null`, returning them to the backlog rather than
+deleting them.
+
 ## 1. Installation
 
 Make sure you run the commands appropriate for your OS

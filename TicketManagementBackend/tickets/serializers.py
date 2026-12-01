@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from .models import Tickets
+from sprints.models import Sprint
 
 class TicketSerializer(serializers.ModelSerializer):
     '''
@@ -16,3 +17,14 @@ class TicketSerializer(serializers.ModelSerializer):
         model = Tickets
         fields = ['title', 'description', 'assignee','creator','estimation', 'priority', 'sprint', 'created_at', 'updated_at']
         read_only_fields = ['creator', 'created_at', 'updated_at']
+
+    def validate_sprint(self, sprint):
+        if (
+            sprint is not None
+            and sprint.status == Sprint.CLOSED
+            and (self.instance is None or self.instance.sprint_id != sprint.pk)
+        ):
+            raise serializers.ValidationError(
+                "Tickets cannot be assigned to a closed sprint."
+            )
+        return sprint
