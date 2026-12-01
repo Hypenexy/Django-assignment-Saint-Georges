@@ -39,8 +39,6 @@ SQL
 docker compose up -d db
 ```
 
-Edit `.env`: set `DJANGO_SECRET_KEY` (generator command is in the file) and make `DB_*` match the database above.
-`.env` is git-ignored; `.env.example` contains no real credentials.
 
 ## 3. Migrations
 
