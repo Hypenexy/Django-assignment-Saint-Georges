@@ -1,3 +1,6 @@
+'''
+File that contains all accounts views
+'''
 from django.shortcuts import render
 from rest_framework.generics import CreateAPIView
 from rest_framework.authtoken.models import Token
@@ -6,8 +9,10 @@ from django.contrib.auth import authenticate
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.throttling import ScopedRateThrottle
 from .serializers import UserSerializer
-from .models import User
+from drf_spectacular.utils import extend_schema, OpenApiResponse, inline_serializer
+from rest_framework import serializers
 # Create your views here.
 
 
@@ -17,12 +22,34 @@ class RegisterView(CreateAPIView):
     """
     permission_classes = [AllowAny]
     serializer_class = UserSerializer
+    throttle_scope = 'register'
+    throttle_classes = [ScopedRateThrottle]
 
 class LoginView(APIView):
     """
     A view that implements the functionality for post requests sent to the login url
     """
+    
     permission_classes = [AllowAny]
+    throttle_scope = 'login'
+    throttle_classes = [ScopedRateThrottle]
+    @extend_schema(
+          summary = 'Log in',
+          description= 'Enter a valid pair of credentials to recieve an AuthToken',
+          tags = ['Auth'],
+          request = inline_serializer(
+              "LoginRequest",
+              
+              {
+                  "username" : serializers.CharField(),
+                  "password" : serializers.CharField(),
+              }),
+          responses = {
+              200: inline_serializer("LoginResponse", {"token": serializers.CharField()}),
+              400: OpenApiResponse(description='Invalid Credentials'),
+              429: OpenApiResponse(description= "Too many attempts")
+              }
+    )
     def post(self, request):
         """
         Args:
@@ -49,7 +76,16 @@ class LogoutView(APIView):
     """
     Class that implements the functionality for post requests sent to the logout url
     """
-   
+    @extend_schema(
+            summary = "Log out",
+            description= "Delete a users AuthToken",
+            tags = ['Auth'],
+            request = None,
+            responses={
+                204: OpenApiResponse(description = 'Logged out'),
+                401: OpenApiResponse(description = 'Missing or invalid token')
+            }
+    )
     def post(self, request):
         """
         Args:

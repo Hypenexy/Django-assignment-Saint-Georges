@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     'rest_framework.authtoken',
+    'drf_spectacular',
     'accounts',
     'sprints',
     'tickets',
@@ -148,5 +149,17 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES":
     [
         "rest_framework.permissions.IsAuthenticated"
-    ]
+    ],
+    "DEFAULT_THROTTLE_RATES": 
+    {
+        "login": "5/minute",
+        "register" : "3/hour"
+    },
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",   
+}
+
+SPECTACULAR_SETTING = {
+    'TITLE': "Ticket Management API",
+    'DESCRIPTION': 'Ticket Management Backend API project for ICT Strypes Academy',
+    'VERSION': "1.0.0"
 }
