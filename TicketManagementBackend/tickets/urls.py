@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+
 urlpatterns = [
     path('create_ticket/', views.CreateTicket.as_view(), name = 'create_ticket'),
     path('modify_ticket/<int:pk>/', views.RetrieveUpdateDestroyTicket.as_view(), name = 'modify_ticket'),
