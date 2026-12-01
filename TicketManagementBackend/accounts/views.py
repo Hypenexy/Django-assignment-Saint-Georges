@@ -6,7 +6,13 @@ from django.contrib.auth import authenticate
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from .serializers import UserSerializer
+from drf_spectacular.utils import extend_schema
+from .serializers import (
+    LoginErrorSerializer,
+    LoginResponseSerializer,
+    LoginSerializer,
+    UserSerializer,
+)
 from .models import User
 # Create your views here.
 
@@ -23,6 +29,14 @@ class LoginView(APIView):
     A view that implements the functionality for post requests sent to the login url
     """
     permission_classes = [AllowAny]
+
+    @extend_schema(
+        request=LoginSerializer,
+        responses={
+            200: LoginResponseSerializer,
+            401: LoginErrorSerializer,
+        },
+    )
     def post(self, request):
         """
         Args:
@@ -50,6 +64,7 @@ class LogoutView(APIView):
     Class that implements the functionality for post requests sent to the logout url
     """
    
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         """
         Args:

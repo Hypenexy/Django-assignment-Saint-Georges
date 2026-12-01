@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "drf_spectacular",
     'rest_framework.authtoken',
     'accounts',
     'sprints',
@@ -141,6 +142,7 @@ MAILERS = {
 AUTH_USER_MODEL = 'accounts.User'
 
 REST_FRAMEWORK = {
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES":
     [
         "rest_framework.authentication.TokenAuthentication",
@@ -149,4 +151,10 @@ REST_FRAMEWORK = {
     [
         "rest_framework.permissions.IsAuthenticated"
     ]
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "Custom Ticket Management API",
+    "DESCRIPTION": "API for ticket management, authentication, backlog, and sprint operations.",
+    "VERSION": "1.0.0",
 }

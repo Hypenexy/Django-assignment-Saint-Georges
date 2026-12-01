@@ -1,5 +1,20 @@
 from rest_framework.serializers import ModelSerializer
+from rest_framework import serializers
 from .models import User
+
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField()
+    password = serializers.CharField(write_only=True)
+
+
+class LoginResponseSerializer(serializers.Serializer):
+    Token = serializers.CharField()
+
+
+class LoginErrorSerializer(serializers.Serializer):
+    Message = serializers.CharField()
+
 
 class UserSerializer(ModelSerializer):
     '''
