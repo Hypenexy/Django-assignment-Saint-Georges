@@ -2,7 +2,7 @@
 A file to define custom filters
 '''
 
-def apply_date_filters(queryset, created_from = None, created_to = None, updated_from = None, updated_to = None):
+def apply_date_filters(queryset, created_from = None, created_to = None, updated_from = None, updated_to = None, priority = None, assignee = None):
     """
     Args:
       queryset (QuerySet): Data to apply the filters to
@@ -22,5 +22,8 @@ def apply_date_filters(queryset, created_from = None, created_to = None, updated
         queryset = queryset.filter(updated_at__gte = updated_from)
     if updated_to is not None:
         queryset = queryset.filter(updated_at__lte = updated_to)    
-
+    if priority is not None:
+        queryset = queryset.filter(priority = priority)
+    if assignee is not None:
+        queryset = queryset.filter(assignee = assignee)
     return queryset
