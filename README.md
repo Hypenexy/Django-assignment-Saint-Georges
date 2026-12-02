@@ -74,3 +74,14 @@ python manage.py seed_demo
 ```bash
 python manage.py runserver
 ```
+
+### API overview
+
+- Swagger UI: `http://localhost:8000/api/docs/`
+- Django Admin: `http://localhost:8000/admin/`
+- Register/login/logout: `/accounts/register/`, `/accounts/login/`, `/accounts/logout/`
+- Tickets: `/tickets/`, `/tickets/create_ticket/`, `/tickets/modify_ticket/<id>/`
+- Backlog: `/tickets/backlog/`
+- Tickets by sprint: `/tickets/from_sprint/<sprint_id>/`
+- Tickets assigned to a user: `/tickets/assigned_to/<user_id>/`
+- Sprints: `/sprints/`
