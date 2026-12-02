@@ -15,8 +15,8 @@ class TicketSerializer(serializers.ModelSerializer):
           from editing them.
         '''
         model = Tickets
-        fields = ['title', 'description', 'assignee','creator','estimation', 'priority', 'sprint', 'created_at', 'updated_at']
-        read_only_fields = ['creator', 'created_at', 'updated_at']
+        fields = ['id', 'title', 'description', 'assignee','creator','estimation', 'priority', 'sprint', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'creator', 'created_at', 'updated_at']
 
     def validate_sprint(self, sprint):
         if (
@@ -28,3 +28,8 @@ class TicketSerializer(serializers.ModelSerializer):
                 "Tickets cannot be assigned to a closed sprint."
             )
         return sprint
+    
+    def to_internal_value(self, data):
+        if 'creator' in data:
+            raise serializers.ValidationError({'creator': 'The creator is automatically set and cant be changed ot specified!'})
+        return super().to_internal_value(data)

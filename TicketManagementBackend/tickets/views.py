@@ -36,7 +36,7 @@ class CreateTicket(CreateAPIView):
 class RetrieveUpdateDestroyTicket(RetrieveUpdateDestroyAPIView):
     '''
     A view that allows users with role admin to send GET, POST, PUT, PATCH, DELETE
-    requests to an endpoint
+    requests to an endpoint to modify a ticket
     '''
     serializer_class = TicketSerializer
     permission_classes = [isAdmin]
@@ -64,6 +64,7 @@ class ListTicketsFromSprint(ListAPIView):
     '''
     serializer_class = TicketSerializer
     permission_classes = [IsAuthenticated]
+    pagination_class = BacklogPagination
     
     def get_queryset(self):
         '''
@@ -119,9 +120,9 @@ class ListTicketsFromUser(ListAPIView):
         priority = self.request.query_params.get('priority')
         assignee = self.request.query_params.get('assignee')
         
-        if not User.objects.filter(id = self.kwargs['creator']).exists():
-            raise NotFound(f"User with id: {self.kwargs['creator']} does not exist")
-        creator_tickets = Tickets.objects.filter(assignee = self.kwargs['creator'])
+        if not User.objects.filter(id = self.kwargs['user']).exists():
+            raise NotFound(f"User with id: {self.kwargs['user']} does not exist")
+        creator_tickets = Tickets.objects.filter(assignee = self.kwargs['user'])
         return apply_date_filters(creator_tickets, created_from, created_to, updated_from, updated_to, priority, assignee)
 
 @extend_schema_view(get = extend_schema(parameters = [
