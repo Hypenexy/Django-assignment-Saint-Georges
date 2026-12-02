@@ -62,7 +62,7 @@ python manage.py migrate
 python manage.py makemigrations --check --dry-run
 ```
 
-## 4. Create users (Implemented soon)
+## 4. Create users
 
 ```bash
 python manage.py createsuperuser
@@ -77,11 +77,28 @@ python manage.py runserver
 
 ### API overview
 
-- Swagger UI: `http://localhost:8000/api/docs/`
-- Django Admin: `http://localhost:8000/admin/`
+| URL | App |
+|---|---|
+| http://localhost:8000/api/docs/ | Swagger UI |
+| http://localhost:8000/api/schema/ | OpenAPI schema |
+| http://localhost:8000/admin/ | Django Admin |
+
+**Using Swagger UI:** run `POST /api/auth/login/`, copy the `token`, click **Authorize** and enter `Token <token>`
+(the word `Token`, a space, then the value).
+
+
+##### More of the API
 - Register/login/logout: `/accounts/register/`, `/accounts/login/`, `/accounts/logout/`
 - Tickets: `/tickets/`, `/tickets/create_ticket/`, `/tickets/modify_ticket/<id>/`
 - Backlog: `/tickets/backlog/`
 - Tickets by sprint: `/tickets/from_sprint/<sprint_id>/`
 - Tickets assigned to a user: `/tickets/assigned_to/<user_id>/`
 - Sprints: `/sprints/`
+
+
+## 6. Tests
+
+```bash
+python manage.py test                      # needs the PostgreSQL user to have CREATEDB
+DB_ENGINE=sqlite python manage.py test     # same suite without a PostgreSQL server (DJANGO_SECRET_KEY must still be set)
+```
