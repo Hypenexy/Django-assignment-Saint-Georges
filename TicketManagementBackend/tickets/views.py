@@ -95,7 +95,8 @@ class ListTicketsFromSprint(ListAPIView):
     OpenApiParameter('updated_from', OpenApiTypes.DATE),
     OpenApiParameter('updated_to', OpenApiTypes.DATE),
     OpenApiParameter('priority', OpenApiTypes.STR),
-    OpenApiParameter('assignee', OpenApiTypes.INT)
+    OpenApiParameter('assignee', OpenApiTypes.INT),
+    OpenApiParameter('sprint', OpenApiTypes.INT),
                                          ]))
 class ListTicketsFromUser(ListAPIView):
     '''
@@ -118,11 +119,22 @@ class ListTicketsFromUser(ListAPIView):
         updated_to = self.request.query_params.get('updated_to')
         priority = self.request.query_params.get('priority')
         assignee = self.request.query_params.get('assignee')
+        sprint = self.request.query_params.get('sprint')
         
-        if not User.objects.filter(id = self.kwargs['creator']).exists():
-            raise NotFound(f"User with id: {self.kwargs['creator']} does not exist")
-        creator_tickets = Tickets.objects.filter(assignee = self.kwargs['creator'])
-        return apply_date_filters(creator_tickets, created_from, created_to, updated_from, updated_to, priority, assignee)
+        user_id = self.kwargs['user']
+        if not User.objects.filter(id=user_id).exists():
+            raise NotFound(f"User with id: {user_id} does not exist")
+        creator_tickets = Tickets.objects.filter(creator=user_id)
+        return apply_date_filters(
+            creator_tickets,
+            created_from,
+            created_to,
+            updated_from,
+            updated_to,
+            priority,
+            assignee,
+            sprint,
+        )
 
 @extend_schema_view(get = extend_schema(parameters = [
     OpenApiParameter('created_from', OpenApiTypes.DATE),
@@ -167,7 +179,8 @@ class ListTicketsFromBacklog(ListAPIView):
     OpenApiParameter('created_to', OpenApiTypes.DATE),
     OpenApiParameter('updated_from', OpenApiTypes.DATE),
     OpenApiParameter('updated_to', OpenApiTypes.DATE),
-    OpenApiParameter('priority', OpenApiTypes.STR)
+    OpenApiParameter('priority', OpenApiTypes.STR),
+    OpenApiParameter('sprint', OpenApiTypes.INT),
                                          ]))
 class ListTicketsAssignedToMe(ListAPIView):
     '''
@@ -187,17 +200,27 @@ class ListTicketsAssignedToMe(ListAPIView):
         updated_from = self.request.query_params.get('updated_from')
         updated_to = self.request.query_params.get('updated_to')
         priority = self.request.query_params.get('priority')
+        sprint = self.request.query_params.get('sprint')
 
 
         my_tickets = Tickets.objects.filter(assignee = self.request.user.id)
-        return apply_date_filters(my_tickets, created_from, created_to, updated_from, updated_to, priority=priority)
+        return apply_date_filters(
+            my_tickets,
+            created_from,
+            created_to,
+            updated_from,
+            updated_to,
+            priority=priority,
+            sprint=sprint,
+        )
 
 @extend_schema_view(get = extend_schema(parameters = [
     OpenApiParameter('created_from', OpenApiTypes.DATE),
     OpenApiParameter('created_to', OpenApiTypes.DATE),
     OpenApiParameter('updated_from', OpenApiTypes.DATE),
     OpenApiParameter('updated_to', OpenApiTypes.DATE),
-    OpenApiParameter('priority', OpenApiTypes.STR)
+    OpenApiParameter('priority', OpenApiTypes.STR),
+    OpenApiParameter('sprint', OpenApiTypes.INT),
                                          ]))
 class ListTicketsAssignedToUser(ListAPIView):
     '''
@@ -219,11 +242,20 @@ class ListTicketsAssignedToUser(ListAPIView):
         updated_from = self.request.query_params.get('updated_from')
         updated_to = self.request.query_params.get('updated_to')
         priority = self.request.query_params.get('priority')
+        sprint = self.request.query_params.get('sprint')
 
         if not User.objects.filter(id = self.kwargs['assignee']).exists():
             raise NotFound(f"User with id: {self.kwargs['assignee']} does not exist")
         assigned_tickets = Tickets.objects.filter(assignee = self.kwargs['assignee'])
-        return apply_date_filters(assigned_tickets, created_from, created_to, updated_from, updated_to,priority=priority)
+        return apply_date_filters(
+            assigned_tickets,
+            created_from,
+            created_to,
+            updated_from,
+            updated_to,
+            priority=priority,
+            sprint=sprint,
+        )
 
 class RetriveTicketInfo(RetrieveAPIView):
     '''
