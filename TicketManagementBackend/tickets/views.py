@@ -106,7 +106,8 @@ class ListTicketsFromUser(ListAPIView):
     '''
     serializer_class = TicketSerializer
     permission_classes = [isAdmin]
-
+    pagination_class = BacklogPagination
+    
     def get_queryset(self):
         '''
         Retrives all the tickets where creator is equal to the passed user

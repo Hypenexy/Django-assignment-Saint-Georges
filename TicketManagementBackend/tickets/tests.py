@@ -45,9 +45,24 @@ class TicketApiTestBase(APITestCase):
     def sprint_url(self, id):
         return f'/tickets/from_sprint/{id}/'
 
-    def backlog_query(self, created_from = "", created_to ="", updated_from ="", updated_to="", priority = "", assignee = ""):
-        self.BACKLOG_URL+f'?created_from={created_from}'
-    
+    def user_query_link(self,user_id, created_from = "", created_to ="", updated_from ="", updated_to="", priority = "", assignee = "", sprint = ""):
+        base = self.created_by_url(user_id)
+        base += '?'
+        if created_from != "":
+            base += f'created_from={created_from}&'
+        if created_to != "":
+            base += f'created_to={created_to}&'
+        if updated_from != "":
+            base += f'updated_from={updated_from}&'
+        if updated_to != "":
+            base += f'updated_to={updated_to}&'
+        if priority != "":
+            base += f'priority={priority}&'
+        if assignee != "":
+            base += f'assignee={assignee}&'
+        if sprint != "":
+            base += f'sprint={sprint}&'
+        return base
 class CreateTicketTests(TicketApiTestBase):
    
     
@@ -210,5 +225,43 @@ class CreateTicketTests(TicketApiTestBase):
         self.assertEqual(titles3, ['employee1_task_1','employee2_task_1', 'employee2_task_2','admin_task_1'])
 
 
-    def test_query_filters_backlog(self):
+    def test_filters_by_user(self):
+        self.create_ticket(title = 'employee1_task_1', assignee = self.employee1.pk, sprint= self.sprint.pk)
+        self.create_ticket(title = 'employee2_task_1', assignee = self.employee2.pk)
+        self.create_ticket(title = 'employee2_task_2', assignee = self.employee2.pk, sprint= self.sprint.pk)
+        self.create_ticket(title = 'admin_task_1', assignee = self.employee2.pk, sprint= self.sprint.pk, priority = 'high')
+        base_url1 = self.user_query_link(self.admin.pk, created_from='2026-11-14')
+        base_url2 = self.user_query_link(self.admin.pk, created_to='2026-12-01')
+        base_url3 = self.user_query_link(self.admin.pk, created_to='2026-12-07')
+        base_url4 = self.user_query_link(self.admin.pk, created_from='2026-11-12', created_to='2026-12-03')
+        base_url5 = self.user_query_link(self.admin.pk, assignee= self.employee1.pk)
+        base_url6 = self.user_query_link(self.admin.pk, sprint = self.sprint.pk)
+        base_url7 = self.user_query_link(self.admin.pk, priority = 'high')
+        
+        response1 = self.client.get(base_url1)
+        titles1 = [ticket['title'] for ticket in response1.data['results']]
+        self.assertEqual(titles1, ['employee1_task_1','employee2_task_1', 'employee2_task_2','admin_task_1'])
 
+        response2 = self.client.get(base_url2)
+        titles2 = [ticket['title'] for ticket in response2.data['results']]
+        self.assertEqual(titles2, [])
+
+        response3 = self.client.get(base_url3)
+        titles3 = [ticket['title'] for ticket in response3.data['results']]
+        self.assertEqual(titles3, ['employee1_task_1','employee2_task_1', 'employee2_task_2','admin_task_1'])
+
+        response4 = self.client.get(base_url4)
+        titles4 = [ticket['title'] for ticket in response4.data['results']]
+        self.assertEqual(titles4, ['employee1_task_1','employee2_task_1', 'employee2_task_2','admin_task_1'])
+
+        response5 = self.client.get(base_url5)
+        titles5 = [ticket['title'] for ticket in response5.data['results']]
+        self.assertEqual(titles5, ['employee1_task_1'])
+
+        response6 = self.client.get(base_url6)
+        titles6 = [ticket['title'] for ticket in response6.data['results']]
+        self.assertEqual(titles6,['employee1_task_1', 'employee2_task_2','admin_task_1'])
+
+        response7 = self.client.get(base_url7)
+        titles7 = [ticket['title'] for ticket in response7.data['results']]
+        self.assertEqual(titles7, ['admin_task_1'])
