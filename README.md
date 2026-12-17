@@ -83,7 +83,8 @@ python manage.py runserver
 | http://localhost:8000/api/schema/ | OpenAPI schema |
 | http://localhost:8000/admin/ | Django Admin |
 
-**Using Swagger UI:** run `POST /api/auth/login/`, copy the `token`, click **Authorize** and enter `Token <token>`
+**Using Django Admin** Create a superuser with the command above, you can create a user there or register on the POST endpoint
+**Using Swagger UI** run `POST /accounts/login/`, copy the `token`, click **Authorize** and enter `Token <token>`
 (the word `Token`, a space, then the value).
 
 
